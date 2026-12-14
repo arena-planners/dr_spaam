@@ -1,0 +1,4 @@
+# Read by Arena for robot.mobile.detector:=dr_spaam (see arena_planners/README.md, "Adding a detector").
+sensor: laserscan          # the robot sensor whose topic is passed as the input_topic parameter
+script: detector_node.py   # run with this package's venv python
+license: GPL-3.0-only

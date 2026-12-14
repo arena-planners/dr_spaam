@@ -24,12 +24,12 @@ from vision_msgs.msg import Detection3D, Detection3DArray, ObjectHypothesisWithP
 
 DEFAULT_CHECKPOINT = "/opt/arena_ws/data/models/dr_spaam/ckpt_jrdb_ann_dr_spaam_e20.pth"
 NO_RETURN = 29.99  # the range DR-SPAAM was trained with for beams that hit nothing
+OUTPUT_TOPIC = "people_detections"  # every Arena detector publishes here, so the perception node reads any of them
 
 
 class DetectorParams(ParamGroup):
     CHECKPOINT = Param[str]("checkpoint", DEFAULT_CHECKPOINT, "DR-SPAAM weights file (.pth).")
-    SCAN_TOPIC = Param[str]("scan_topic", "lidar", "LaserScan to detect people in.")
-    DETECTIONS_TOPIC = Param[str]("detections_topic", "dr_spaam/detections", "Where the detections are published.")
+    INPUT_TOPIC = Param[str]("input_topic", "lidar", "LaserScan to detect people in.")
     CONF_THRESHOLD = Param[float]("conf_threshold", 0.5, "Detections below this confidence are dropped.")
     NUM_BEAMS = Param[int]("num_beams", 1091, "Beams the scan is resampled to; 1091 matches the JRDB training data.")
 
@@ -67,8 +67,8 @@ class DrSpaamNode(Node):
         self.use_gpu = torch.cuda.is_available()
         self.detector = Detector(str(checkpoint), model="DR-SPAAM", gpu=self.use_gpu, stride=1, panoramic_scan=True)
         self.fov_deg: float | None = None
-        self.publisher = self.create_publisher(Detection3DArray, params.DETECTIONS_TOPIC.value, 10)
-        self.create_subscription(LaserScan, params.SCAN_TOPIC.value, self.on_scan, qos_profile_sensor_data)
+        self.publisher = self.create_publisher(Detection3DArray, OUTPUT_TOPIC, 10)
+        self.create_subscription(LaserScan, params.INPUT_TOPIC.value, self.on_scan, qos_profile_sensor_data)
         self.get_logger().info(f"DR-SPAAM ready on {'GPU' if self.use_gpu else 'CPU'}")
 
     def on_scan(self, scan: LaserScan) -> None:

@@ -7,6 +7,6 @@ find_package(ament_cmake_venv_uv REQUIRED)
 
 uv_venv(PROJECTFILE pyproject.toml)
 
-install(FILES detector_node.py DESTINATION share/${PROJECT_NAME})
+install(FILES detector_node.py detector.yaml DESTINATION share/${PROJECT_NAME})
 
 ament_package()
