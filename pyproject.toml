@@ -1,0 +1,22 @@
+[project]
+name = "arena_detectors_dr_spaam"
+version = "0.0.0"
+description = "DR-SPAAM (Jia, Hermans, Leibe 2020) 2D-lidar person detector as a ROS 2 node."
+requires-python = "==3.12.*"
+license = "GPL-3.0-only"
+dependencies = [
+    "dr_spaam",
+    "torch>=2.14,<2.15",
+    "numpy",
+    "scipy",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+dr_spaam = { git = "https://github.com/VisualComputingInstitute/2D_lidar_person_detection.git", subdirectory = "dr_spaam" }
+
+[tool.setuptools]
+packages = []
+py-modules = []
