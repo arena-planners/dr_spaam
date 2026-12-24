@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import math
 import pathlib
 
@@ -79,7 +80,10 @@ class DrSpaamNode(Node):
         self.get_logger().info(f"DR-SPAAM ready on {'GPU' if self.use_gpu else 'CPU'}")
 
     def load_model(self) -> Detector:
-        return Detector(self.checkpoint, model="DR-SPAAM", gpu=self.use_gpu, stride=1, panoramic_scan=self.panoramic)
+        weights = io.BytesIO()
+        torch.save(torch.load(self.checkpoint, map_location="cpu"), weights)
+        weights.seek(0)
+        return Detector(weights, model="DR-SPAAM", gpu=self.use_gpu, stride=1, panoramic_scan=self.panoramic)
 
     def on_scan(self, scan: LaserScan) -> None:
         ranges = np.asarray(scan.ranges, dtype=np.float32)
