@@ -16,7 +16,7 @@ for _alias, _builtin in (("int", int), ("float", float), ("bool", bool)):
 import rclpy  # noqa: E402  must come after the numpy aliases above, like every import below
 import torch  # noqa: E402
 from arena_rclpy_mixins.params import Param, ParamGroup  # noqa: E402
-from arena_rclpy_mixins.spin import spin_node  # noqa: E402
+from arena_rclpy_mixins.spin import exit_now, spin_node  # noqa: E402
 from dr_spaam.detector import Detector  # noqa: E402
 from rclpy.node import Node  # noqa: E402
 from rclpy.qos import qos_profile_sensor_data  # noqa: E402
@@ -126,12 +126,8 @@ class DrSpaamNode(Node):
 
 def main() -> None:
     rclpy.init()
-    node = DrSpaamNode()
-    try:
-        spin_node(node)
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    spin_node(DrSpaamNode())
+    exit_now()
 
 
 if __name__ == "__main__":
