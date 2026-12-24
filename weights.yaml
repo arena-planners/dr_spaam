@@ -1,0 +1,4 @@
+files:
+  - url: https://drive.usercontent.google.com/download?id=1gH_pdxUC8diIFUe3_Ky8QiVVCyiR3500&export=download&confirm=t
+    dest: model/ckpt_jrdb_ann_dr_spaam_e20.pth
+    sha256: 1b62e50d9bcb954975bda28610e09921e8bde94216b0a291a704a579690b6324
