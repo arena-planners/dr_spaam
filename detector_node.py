@@ -22,7 +22,7 @@ from rclpy.qos import qos_profile_sensor_data  # noqa: E402
 from sensor_msgs.msg import LaserScan  # noqa: E402
 from vision_msgs.msg import Detection3D, Detection3DArray, ObjectHypothesisWithPose  # noqa: E402
 
-DEFAULT_CHECKPOINT = "/opt/arena_ws/data/models/dr_spaam/ckpt_jrdb_ann_dr_spaam_e20.pth"
+DEFAULT_CHECKPOINT = str(pathlib.Path(__file__).resolve().parent / "model" / "ckpt_jrdb_ann_dr_spaam_e20.pth")
 NO_RETURN = 29.99  # the range DR-SPAAM was trained with for beams that hit nothing
 OUTPUT_TOPIC = "people_detections"  # every Arena detector publishes here, so the perception node reads any of them
 
