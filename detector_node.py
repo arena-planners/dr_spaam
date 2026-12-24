@@ -55,6 +55,11 @@ def to_lidar_frame(xy: np.ndarray, angle_min: float, angle_increment: float, num
     return np.stack([c * x - s * y, s * x + c * y], axis=1)
 
 
+def is_panoramic(fov_deg: float, beams: int) -> bool:
+    """Whether the last beam of the scan is next to the first one."""
+    return fov_deg * beams / (beams - 1) > 359.0
+
+
 class DrSpaamNode(Node):
     def __init__(self) -> None:
         super().__init__("dr_spaam")
@@ -62,14 +67,19 @@ class DrSpaamNode(Node):
         checkpoint = pathlib.Path(params.CHECKPOINT.value)
         if not checkpoint.is_file():
             raise FileNotFoundError(f"DR-SPAAM weights not found at {checkpoint}, see README.md")
+        self.checkpoint = str(checkpoint)
         self.conf_threshold = params.CONF_THRESHOLD.value
         self.num_beams = params.NUM_BEAMS.value
         self.use_gpu = torch.cuda.is_available()
-        self.detector = Detector(str(checkpoint), model="DR-SPAAM", gpu=self.use_gpu, stride=1, panoramic_scan=True)
+        self.panoramic = True
+        self.detector = self.load_model()
         self.fov_deg: float | None = None
         self.publisher = self.create_publisher(Detection3DArray, OUTPUT_TOPIC, 10)
         self.create_subscription(LaserScan, params.INPUT_TOPIC.value, self.on_scan, qos_profile_sensor_data)
         self.get_logger().info(f"DR-SPAAM ready on {'GPU' if self.use_gpu else 'CPU'}")
+
+    def load_model(self) -> Detector:
+        return Detector(self.checkpoint, model="DR-SPAAM", gpu=self.use_gpu, stride=1, panoramic_scan=self.panoramic)
 
     def on_scan(self, scan: LaserScan) -> None:
         ranges = np.asarray(scan.ranges, dtype=np.float32)
@@ -79,6 +89,10 @@ class DrSpaamNode(Node):
             angle_min, increment = angle_min + increment * (len(ranges) - 1), -increment
         fov_deg = math.degrees(increment * (len(ranges) - 1))
         if self.fov_deg != fov_deg:
+            panoramic = is_panoramic(fov_deg, len(ranges))
+            if self.fov_deg is not None or panoramic != self.panoramic:
+                self.panoramic = panoramic
+                self.detector = self.load_model()
             self.detector.set_laser_fov(fov_deg)
             self.fov_deg = fov_deg
 

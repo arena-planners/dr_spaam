@@ -28,7 +28,7 @@ The node runs the package venv's Python directly, not `ros2 run <pkg> python`: t
 | `conf_threshold` | `0.5` | Detections below this confidence are dropped (chosen for Gazebo, where people have animated legs) |
 | `num_beams` | `1091` | Beams the scan is resampled to (the JRDB training resolution) |
 
-Detections are published on `people_detections` in the node's namespace.
+Detections are published on `people_detections` in the node's namespace. A scan that covers the full circle is read as panoramic, its last beam next to its first.
 
 `robot.mobile.peds:=perceived robot.mobile.detector:=dr_spaam` (the default detector) starts this node for the robot automatically: Arena reads `detector.yaml`, passes the robot's `laserscan` topic as `input_topic` and runs `detector_node.py` with this package's venv.
 
